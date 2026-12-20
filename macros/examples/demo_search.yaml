@@ -1,0 +1,56 @@
+name: demo-search
+version: 1
+description: Offline-testable sample macro using Freefall's fake:demo provider with (x, y) click targets.
+target_app: Notes
+mode: dry-run
+fallback:
+  enabled: true
+  provider: fake:demo
+  max_retries: 1
+steps:
+  - id: step-1
+    action: click
+    target: "Notes:Sidebar"
+    target_meta:
+      app: Notes
+      role: AXButton
+      title: All iCloud
+      bounds: [120, 120, 180, 32]
+    coordinates: [210, 136]
+    expected_state:
+      ui_hash: "notes-sidebar-v1"
+    timeout_ms: 5000
+  - id: step-2
+    action: click
+    target: "Notes:Search"
+    target_meta:
+      app: Notes
+      role: AXTextField
+      title: Search
+      bounds: [600, 134, 240, 28]
+    coordinates: [720, 148]
+    expected_state:
+      ui_hash: "notes-search-v1"
+    timeout_ms: 5000
+  - id: step-3
+    action: type
+    target: "Notes:Search"
+    target_meta:
+      app: Notes
+      role: AXTextField
+      title: Search
+    text: "freefall flightdeck"
+    expected_state:
+      ui_hash: "notes-search-focused-v1"
+    timeout_ms: 5000
+  - id: step-4
+    action: press
+    target: "Notes:Search"
+    target_meta:
+      app: Notes
+      role: AXTextField
+      title: Search
+    keys: ["Return"]
+    expected_state:
+      ui_hash: "notes-search-results-v1"
+    timeout_ms: 5000
