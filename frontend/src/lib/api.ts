@@ -203,7 +203,7 @@ export const studioApi = {
       summary: LatencySummary;
       events: ActionEventRow[];
     }>(`/api/sessions/${id}`),
-  runDemoSession: (mode: RunMode, text = "open Notes and search freefall flightdeck") =>
+  runDemoSession: (mode: RunMode, text = "open Notes and search airlock") =>
     fetchJson<{
       session_id: string;
       summary: LatencySummary;

@@ -82,7 +82,7 @@ class StudioSettings(BaseSettings):
     brain_ws_url: str = Field(default="ws://127.0.0.1:8765/ws")
     data_dir: Path = Field(default_factory=lambda: Path(user_config_dir("airlock")))
     macros_dir: Path = Field(default=Path("macros"))
-    default_provider: str = Field(default="fake:demo")
+    default_provider: str = Field(default="ollama:local")
     default_mode: str = Field(default="dry-run")
 
     @property

@@ -26,6 +26,7 @@ def isolated_storage(tmp_path: Path) -> Generator[StudioStorage, None, None]:
 
     state.storage = store
     state.abort_event = asyncio.Event()
+    state.active_provider = "fake:demo"
     state.macros_dir = tmp_path / "macros"
     state.macros_dir.mkdir(parents=True, exist_ok=True)
     # Copy example macro into isolated macros dir for API macro tests

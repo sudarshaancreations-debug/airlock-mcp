@@ -73,7 +73,7 @@ export default function LiveMonitorPage() {
     <div className="space-y-6">
       <GlassCard
         title="Live Session Monitor"
-        subtitle="Real-time action stream from freefall brain or offline fake:demo simulator"
+        subtitle="Real-time action stream from your configured freefall brain provider"
         action={
           <span className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-[#EEF0F4] px-3 py-1 text-xs text-gray-600">
             <span
@@ -109,7 +109,7 @@ export default function LiveMonitorPage() {
             onClick={() => void handleStartDemo()}
             className="rounded-xl border border-[#B47B1B]/35 bg-[#B47B1B]/15 px-4 py-2 text-xs font-semibold text-[#B47B1B] transition hover:bg-[#B47B1B]/25 disabled:opacity-50"
           >
-            {running ? "Streaming..." : "Start Demo Stream"}
+            {running ? "Streaming..." : "Start Session"}
           </button>
         </div>
 

@@ -72,7 +72,7 @@ class AppState:
         self.macros_dir = settings.macros_dir
         self.active_mode: RunMode = "dry-run"
         self.active_provider: str = settings.default_provider
-        self.demo_mode: bool = True
+        self.demo_mode: bool = False
         self.ws_clients: set[WebSocket] = set()
         self.task_manager = TaskManager(
             storage=self.storage,

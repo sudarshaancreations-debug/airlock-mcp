@@ -126,7 +126,7 @@ export default function TasksPage() {
     <div className="space-y-6">
       <GlassCard
         title="Teach-Once Autonomous Task Manager"
-        subtitle="Create a task, teach it step-by-step or via fake:demo, and run the autonomous queue"
+        subtitle="Create a task, teach it step-by-step or record automatically, and run the autonomous queue"
         action={
           <button
             type="button"
@@ -213,7 +213,7 @@ export default function TasksPage() {
                         }}
                         className="rounded-lg border border-black/[0.08] bg-[#EEF0F4] px-2.5 py-1 text-[11px] font-medium text-[#1D2129] hover:border-[#D9A44E]"
                       >
-                        Auto-Teach (fake:demo)
+                        Auto-Teach
                       </button>
                       <button
                         type="button"

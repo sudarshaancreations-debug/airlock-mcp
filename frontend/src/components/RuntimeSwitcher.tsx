@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { studioApi, type RunMode } from "../lib/api";
 
-const PROVIDERS = ["fake:demo", "ollama:local", "gemini:live"];
+const PROVIDERS = ["ollama:local", "gemini:live", "openai:gpt-4o"];
 const MODES: RunMode[] = ["dry-run", "background", "drive", "guide"];
 
 export function RuntimeSwitcher({
@@ -11,7 +11,7 @@ export function RuntimeSwitcher({
 }: {
   onChanged?: (provider: string, mode: RunMode) => void;
 }) {
-  const [provider, setProvider] = useState("fake:demo");
+  const [provider, setProvider] = useState("ollama:local");
   const [mode, setMode] = useState<RunMode>("dry-run");
   const [pendingDrive, setPendingDrive] = useState(false);
 

@@ -13,7 +13,6 @@ import uvicorn
 
 from backend.bridge.brain_client import BrainClient
 from backend.bridge.mcp_guard import McpGuard, McpPolicy
-from backend.config import get_settings
 from backend.macros.recorder import MacroRecorder
 from backend.macros.runner import MacroRunner
 from backend.main import state
@@ -27,12 +26,9 @@ app = typer.Typer(
 
 @app.command()
 def dev(
-    demo: bool = typer.Option(False, "--demo", help="Enable offline MockDemoStream mode."),
     port: int = typer.Option(8787, "--port", help="Backend port on 127.0.0.1."),
 ) -> None:
     """Start the Airlock FastAPI + WebSocket server on 127.0.0.1."""
-    settings = get_settings()
-    state.demo_mode = demo or settings.default_provider.startswith("fake:")
     typer.echo(f"Airlock backend: http://127.0.0.1:{port}")
     typer.echo("Airlock frontend: http://127.0.0.1:3000")
     uvicorn.run("backend.main:app", host="127.0.0.1", port=port, reload=False)
@@ -45,10 +41,10 @@ def record(
     text: str = typer.Option(
         "open Notes and search freefall studio", "--text", help="Prompt text."
     ),
-    provider: str = typer.Option("fake:demo", "--provider", help="Brain provider."),
+    provider: str = typer.Option("ollama:local", "--provider", help="Brain provider."),
     output: Path | None = typer.Option(None, "--output", help="Output YAML path."),
 ) -> None:
-    """Record verified events from `freefall brain` (or `fake:demo`) into a YAML macro."""
+    """Record verified events from `freefall brain` into a YAML macro."""
 
     async def _run() -> Path:
         client = BrainClient(
@@ -71,7 +67,7 @@ def replay(
     macro_path: Path = typer.Argument(..., help="Path to YAML macro."),
     dry_run: bool = typer.Option(True, "--dry-run/--live", help="Simulate without OS input."),
     fallback_provider: str = typer.Option(
-        "fake:demo", "--fallback-provider", help="Planner provider for UI drift fallback."
+        "ollama:local", "--fallback-provider", help="Planner provider for UI drift fallback."
     ),
 ) -> None:
     """Replay a YAML macro deterministically with LLM fallback on UI drift."""
@@ -102,7 +98,7 @@ def mcp(
 @app.command("bench-import")
 def bench_import(
     logfile: Path = typer.Argument(..., help="Path to `freefall replay` or `freefall bench` log."),
-    provider: str = typer.Option("fake:demo", "--provider", help="Provider label."),
+    provider: str = typer.Option("ollama:local", "--provider", help="Provider label."),
 ) -> None:
     """Import a `freefall replay` or `freefall bench` log into SQLite."""
     text = logfile.read_text(encoding="utf-8")
