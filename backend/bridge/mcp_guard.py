@@ -10,10 +10,13 @@ from backend.profiler.storage import StudioStorage
 DEFAULT_EXCLUDED_APPS: tuple[str, ...] = (
     "1Password",
     "Keychain Access",
+    "Credential Manager",
     "Bitwarden",
+    "KeePass",
     "Dashlane",
     "LastPass",
     "System Settings",
+    "Task Manager",
     "Apple Wallet",
 )
 

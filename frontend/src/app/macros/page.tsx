@@ -13,6 +13,7 @@ export default function MacrosPage() {
   const [macros, setMacros] = useState<MacroItem[]>([]);
   const [selected, setSelected] = useState<MacroItem | null>(null);
   const [runResult, setRunResult] = useState<MacroRunResult | null>(null);
+  const [exportedScript, setExportedScript] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
@@ -39,6 +40,12 @@ export default function MacrosPage() {
     }
   }
 
+  async function handleExport(fmt: "shell" | "powershell" | "raycast") {
+    if (!selected) return;
+    const res = await studioApi.exportMacro(selected.name, fmt);
+    setExportedScript(res.script);
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <GlassCard
@@ -56,6 +63,7 @@ export default function MacrosPage() {
                 onClick={() => {
                   setSelected(m);
                   setRunResult(null);
+                  setExportedScript(null);
                 }}
                 className={`w-full rounded-xl border p-3 text-left transition ${
                   selected?.name === m.name
@@ -84,7 +92,7 @@ export default function MacrosPage() {
             title={selected.name}
             subtitle={`Target: ${selected.target_app ?? "System"} · Mode: ${selected.mode}`}
             action={
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={running}
@@ -100,6 +108,27 @@ export default function MacrosPage() {
                   className="rounded-xl border border-[#B47B1B]/35 bg-[#B47B1B]/15 px-3 py-1.5 text-xs font-semibold text-[#B47B1B] hover:bg-[#B47B1B]/25 disabled:opacity-50"
                 >
                   Run (Hybrid Fallback)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExport("shell")}
+                  className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-2.5 py-1.5 text-xs text-gray-700 hover:border-[#B47B1B]/40"
+                >
+                  Export .sh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExport("powershell")}
+                  className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-2.5 py-1.5 text-xs text-gray-700 hover:border-[#B47B1B]/40"
+                >
+                  Export .ps1
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExport("raycast")}
+                  className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-2.5 py-1.5 text-xs text-gray-700 hover:border-[#B47B1B]/40"
+                >
+                  Raycast
                 </button>
               </div>
             }
@@ -129,6 +158,17 @@ export default function MacrosPage() {
                 <span className="font-mono text-gray-500">
                   {runResult.total_latency_ms.toFixed(2)} ms
                 </span>
+              </div>
+            )}
+
+            {exportedScript && (
+              <div className="mt-4 rounded-xl border border-black/[0.08] bg-[#EEF0F4] p-3">
+                <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-gray-500">
+                  Exported Launcher Script
+                </div>
+                <pre className="overflow-x-auto font-mono text-[11px] text-[#1D2129]">
+                  {exportedScript}
+                </pre>
               </div>
             )}
 

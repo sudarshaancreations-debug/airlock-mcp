@@ -1,26 +1,25 @@
 # Airlock
 
-**Safety, observability, and deterministic repeatability for macOS computer-use agents.**
+**Safety, observability, and deterministic repeatability for macOS & Windows computer-use agents.**
 
-Airlock (`airlock-mcp`) is an all-in-one, MIT-licensed macOS agent workbench that bundles [Freefall](https://github.com/walidboulanouar/freefall) (`freefall`) together with a **Luminous Apple Liquid Glass** local dashboard (`airlock`), giving developers and coding agents a safe, inspectable control plane on `127.0.0.1:8787`.
+Airlock (`airlock-mcp`) is an all-in-one, MIT-licensed desktop agent workbench that bundles [Freefall](https://github.com/walidboulanouar/freefall) (`freefall`) together with a **Luminous Apple Liquid Glass** local dashboard (`airlock`), giving developers and coding agents a safe, inspectable control plane on `127.0.0.1:8787`.
 
 **One repo, one install** — no separate `freefall` download required.
 
+[![CI](https://github.com/sudarshaancreations-debug/airlock-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/sudarshaancreations-debug/airlock-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-B47B1B.svg)](https://github.com/sudarshaancreations-debug/airlock-mcp/releases/tag/v1.0.0)
+[![Release v1.1.0](https://img.shields.io/badge/release-v1.1.0-B47B1B.svg)](https://github.com/sudarshaancreations-debug/airlock-mcp/releases/tag/v1.1.0)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
-[![macOS 14+ Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black.svg)](#requirements)
+[![macOS & Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Windows-black.svg)](#requirements)
 
 ---
 
-## Why Airlock?
+## What is `fake:demo` Mode?
 
-Computer-use agents are powerful, but running them locally without guardrails creates three immediate problems:
-1. **No hard abort:** Once an agent starts clicking or typing, stopping it mid-run is slow.
-2. **Overshared windows:** Exposing your entire desktop via MCP leaks password managers, banking tabs, and system settings.
-3. **Opaque latency & brittle replays:** Re-running the same workflow pays full LLM inference latency every time without showing where time or UI targets drifted.
-
-**Airlock** solves all three in a single local-first workbench.
+`fake:demo` is Airlock's **built-in offline simulator provider** (`MockDemoStream`). When `provider` is set to `fake:demo` (or when you launch `airlock dev --demo`):
+- **Zero API keys required:** No OpenAI, Gemini, or Ollama keys needed.
+- **Zero real mouse/keyboard clicks:** Simulates realistic `click` (with `(x, y)` coordinates), `type`, and `press` events safely in memory.
+- **Full end-to-end testing:** Lets you test the Kill-Switch (`⌘⇧X`), Click-Target Overlay, Latency Profiler, Teach-Once Tasks, and Macro Runner on macOS, Windows, or Linux without touching your real desktop.
 
 ---
 
@@ -29,11 +28,11 @@ Computer-use agents are powerful, but running them locally without guardrails cr
 | Feature | Route / Command | What It Does |
 | :--- | :--- | :--- |
 | **Global Emergency Kill-Switch** | `STOP (⌘⇧X)` / `POST /api/emergency-stop` | Shared async `abort_event` checked by `BrainClient`, `MacroRunner`, and `TaskManager`. Halts execution immediately via `Cmd+Shift+X`, `Escape` double-tap, or the persistent header button, logs to SQLite, and broadcasts over `/ws/live`. |
-| **App-Scoped MCP Guard** | `/mcp` · `airlock mcp` | Wraps `freefall mcp` with strict window allowlists, default `--exclude-app` protections (`1Password`, `Keychain Access`, `Bitwarden`, `Dashlane`, `LastPass`, `System Settings`, `Apple Wallet`), and an auditable tool-call log. |
-| **Visual Click-Target Overlay** | `/replay` | Proportional `16:10` macOS viewport canvas plotting numbered `(x, y)` click reticles connected by dashed paths, synchronized with `ActionTimeline`. |
-| **Six-Clock Latency Profiler** | `/replay` · `airlock bench-import` | Parses `freefall replay` and `freefall bench` logs into SQLite, breaking down **Screen Capture**, **Planner Inference**, and **OS Execution** latency with P50/P95 summaries. |
+| **App-Scoped MCP Guard** | `/mcp` · `airlock mcp` | Wraps `freefall mcp` with strict window allowlists, default `--exclude-app` protections for macOS & Windows (`1Password`, `Keychain Access`, `Credential Manager`, `Bitwarden`, `KeePass`, `System Settings`, `Task Manager`), and an auditable tool-call log. |
+| **Visual Click-Target Overlay** | `/replay` | Proportional `16:10` viewport canvas plotting numbered `(x, y)` click reticles connected by dashed paths, synchronized with `ActionTimeline`. |
+| **Six-Clock Latency Profiler & Compare** | `/replay` · `airlock bench-import` | Parses `freefall replay` and `freefall bench` logs into SQLite, breaking down **Capture**, **Inference**, and **OS Exec** latency with P50/P95 summaries and multi-provider comparison (`/api/sessions/compare`). |
 | **Teach-Once Autonomous Task Manager** | `/tasks` | Create a task, teach it step-by-step (`/teach/start` → `/teach/step` → `/teach/finish`) or via `fake:demo`, compile to deterministic YAML (`macros/tasks/`), and run queued tasks gated by `McpGuard` and `abort_event`. |
-| **Deterministic Macro Engine** | `/macros` · `airlock record` / `replay` | Saves verified `click`, `type`, `press`, and `wait` steps to YAML. Replays deterministically in milliseconds (`dry_run=True` default) and invokes the LLM planner only when UI drift is detected. |
+| **Deterministic Macro Engine & Export** | `/macros` · `airlock record` / `replay` / `export` | Saves verified steps to YAML. Replays deterministically in milliseconds (`dry_run=True` default), supports live `BrainActionExecutor` in `drive` mode, falls back to LLM only on UI drift, and exports to `.sh`, `.ps1`, or Raycast scripts. |
 | **Live Provider & Mode Switcher** | Header Pill · `PUT /api/runtime/config` | Switch providers (`fake:demo`, `ollama:local`, `gemini:live`) and modes (`dry-run`, `background`, `drive`, `guide`) at runtime with a safety confirmation popover before entering `drive`. |
 | **Bundled Freefall Core** | `freefall` | Includes `freefall brain`, `freefall mcp`, `freefall replay`, `freefall bench`, and `--provider fake:demo` out of the box. |
 
@@ -41,31 +40,39 @@ Computer-use agents are powerful, but running them locally without guardrails cr
 
 ## Requirements
 
-- **macOS 14+ on Apple Silicon** (Linux/Windows supported for CLI, API, and offline `fake:demo` mode)
+- **macOS 14+** (Apple Silicon & Intel) or **Windows 10/11** (`pyobjc` on macOS, `pywin32` on Windows installed automatically; Linux supported for CLI, API, and `fake:demo` mode)
 - **Python 3.11+** (`uv` or `venv`)
 - **Node.js 20+** (for building the Next.js static dashboard)
 
 ---
 
-## Quick Start (Single Install)
+## Quick Start
+
+### macOS / Linux (zsh / bash)
 
 ```bash
 git clone https://github.com/sudarshaancreations-debug/airlock-mcp.git
 cd airlock-mcp
 
-# 1. Create virtualenv & install Airlock + bundled Freefall
 uv venv .venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
 
-# 2. Build the Luminous Apple Liquid Glass dashboard
 cd frontend && npm install && npm run build && cd ..
+airlock dev --demo
+```
 
-# 3. Verify both CLIs are installed
-airlock --help
-freefall --help
+### Windows (PowerShell)
 
-# 4. Launch Airlock locally (serves API, WebSocket, and static UI on 127.0.0.1:8787)
+```powershell
+git clone https://github.com/sudarshaancreations-debug/airlock-mcp.git
+cd airlock-mcp
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+
+cd frontend; npm install; npm run build; cd ..
 airlock dev --demo
 ```
 
@@ -76,7 +83,7 @@ Open **http://127.0.0.1:8787** in your browser.
 ## CLI Reference
 
 ```bash
-# Start local workbench in offline demo mode
+# Start local workbench in offline fake:demo mode
 airlock dev --demo --port 8787
 
 # Record a Dry-run session into a reusable YAML macro
@@ -85,6 +92,9 @@ airlock record --name "open-inbox" --mode dry-run --text "open Mail and focus se
 # Replay a macro deterministically (dry-run by default)
 airlock replay macros/examples/demo_search.yaml --dry-run
 
+# Export a macro to Shell, PowerShell, or Raycast
+airlock export macros/examples/demo_search.yaml --format raycast
+
 # Preview or launch the app-scoped MCP wrapper
 airlock mcp --allow-app "Safari,Notes" --exclude-app "1Password,Keychain Access"
 
@@ -92,24 +102,11 @@ airlock mcp --allow-app "Safari,Notes" --exclude-app "1Password,Keychain Access"
 airlock bench-import path/to/bench.log --provider fake:demo
 ```
 
-*(The `freefall-studio` CLI alias is also preserved for backward compatibility.)*
-
----
-
-## API Overview (`127.0.0.1:8787`)
-
-- **Safety:** `POST /api/emergency-stop`, `POST /api/emergency-stop/reset`, `GET /api/health`
-- **Runtime:** `GET /api/runtime/config`, `PUT /api/runtime/config`, `WS /ws/live`
-- **Sessions & Profiler:** `GET /api/sessions`, `GET /api/sessions/{id}`, `POST /api/sessions/demo`, `POST /api/sessions/import`
-- **Macros:** `GET /api/macros`, `POST /api/macros/record/{session_id}`, `POST /api/macros/{name}/run`
-- **Tasks:** `GET /api/tasks`, `POST /api/tasks`, `DELETE /api/tasks/{id}`, `POST /api/tasks/{id}/teach`, `POST /api/tasks/{id}/teach/start|step|finish`, `POST /api/tasks/{id}/run`, `POST /api/tasks/queue/run`
-- **MCP Guard:** `GET /api/mcp/policy`, `PUT /api/mcp/policy`, `GET /api/mcp/audit`
-
 ---
 
 ## Verification & Offline Testing
 
-All 18 unit and integration tests run 100% offline with mocked streams and zero OS input injection:
+All unit and integration tests run 100% offline with mocked streams and zero OS input injection:
 
 ```bash
 ruff check backend tests

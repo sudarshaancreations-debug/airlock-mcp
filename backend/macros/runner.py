@@ -39,6 +39,40 @@ class DryRunExecutor:
         }
 
 
+class BrainActionExecutor:
+    """Live executor that forwards macro steps to `freefall brain` when `dry_run=False`."""
+
+    def __init__(self, brain_client: BrainClient) -> None:
+        self.brain_client = brain_client
+
+    async def execute(
+        self, step: MacroStep, dry_run: bool = True
+    ) -> dict[str, Any]:
+        if dry_run:
+            return await DryRunExecutor().execute(step, dry_run=True)
+        if step.action == "wait":
+            await asyncio.sleep(min(step.timeout_ms, 5000) / 1000.0)
+            return {"executed": True, "dry_run": False, "action": "wait"}
+        resp = await self.brain_client.send_command(
+            {
+                "type": "execute_step",
+                "action": step.action,
+                "target": step.target,
+                "coordinates": step.coordinates,
+                "text": step.text,
+                "keys": step.keys,
+            }
+        )
+        return {
+            "executed": bool(resp.get("ok", True)),
+            "dry_run": False,
+            "action": step.action,
+            "target": step.target,
+            "coordinates": step.coordinates,
+            "brain_response": resp,
+        }
+
+
 @dataclass(slots=True)
 class StepResult:
     """Execution outcome for a single macro step."""

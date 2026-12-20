@@ -142,6 +142,16 @@ export interface TaskItem {
   steps: TaskStepItem[];
 }
 
+export interface ProviderComparison {
+  provider: string;
+  sessions: number;
+  avg_capture_ms: number;
+  avg_inference_ms: number;
+  avg_execution_ms: number;
+  avg_p50_ms: number;
+  avg_p95_ms: number;
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -175,6 +185,8 @@ export const studioApi = {
       body: JSON.stringify(config),
     }),
   listSessions: () => fetchJson<{ sessions: SessionSummary[] }>("/api/sessions"),
+  compareSessions: () =>
+    fetchJson<{ providers: ProviderComparison[] }>("/api/sessions/compare"),
   getSession: (id: string) =>
     fetchJson<{
       session: SessionSummary;
@@ -191,6 +203,10 @@ export const studioApi = {
       body: JSON.stringify({ mode, text }),
     }),
   listMacros: () => fetchJson<{ macros: MacroItem[] }>("/api/macros"),
+  exportMacro: (name: string, fmt: "shell" | "powershell" | "raycast") =>
+    fetchJson<{ name: string; format: string; script: string }>(
+      `/api/macros/${encodeURIComponent(name)}/export?fmt=${fmt}`
+    ),
   runMacro: (name: string, opts: { dry_run: boolean; simulate_drift?: boolean }) =>
     fetchJson<MacroRunResult>(`/api/macros/${encodeURIComponent(name)}/run`, {
       method: "POST",

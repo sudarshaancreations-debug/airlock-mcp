@@ -127,3 +127,41 @@ def test_step_by_step_teaching_and_queue_run(
         q = client.post("/api/tasks/queue/run", json={"dry_run": True})
         assert q.status_code == 200
         assert q.json()["outcomes"][0]["task"]["status"] == "completed"
+
+
+async def test_brain_action_executor_and_export_and_compare(
+    isolated_storage: StudioStorage,
+) -> None:
+    from pathlib import Path
+
+    from backend.bridge.brain_client import BrainClient
+    from backend.macros.recorder import MacroRecorder
+    from backend.macros.runner import BrainActionExecutor, MacroRunner
+
+    recorder = MacroRecorder()
+    macro = recorder.load_yaml(Path("macros/examples/demo_search.yaml"))
+    client_brain = BrainClient(provider="fake:demo")
+    runner = MacroRunner(
+        brain_client=client_brain, executor=BrainActionExecutor(client_brain)
+    )
+    res = await runner.run(macro, dry_run=False)
+    assert res.ok is True
+    assert res.steps[0].details["dry_run"] is False
+
+    with TestClient(app) as client:
+        client.post("/api/sessions/demo", json={"mode": "dry-run"})
+        cmp_res = client.get("/api/sessions/compare")
+        assert cmp_res.status_code == 200
+        assert cmp_res.json()["providers"][0]["provider"] == "fake:demo"
+
+        exp_sh = client.get("/api/macros/demo-search/export?fmt=shell")
+        assert exp_sh.status_code == 200
+        assert "airlock replay" in exp_sh.json()["script"]
+
+        exp_ps1 = client.get("/api/macros/demo-search/export?fmt=powershell")
+        assert exp_ps1.status_code == 200
+        assert "Airlock Macro" in exp_ps1.json()["script"]
+
+        exp_rc = client.get("/api/macros/demo-search/export?fmt=raycast")
+        assert exp_rc.status_code == 200
+        assert "@raycast.title" in exp_rc.json()["script"]

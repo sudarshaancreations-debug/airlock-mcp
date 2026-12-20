@@ -123,5 +123,25 @@ def bench_import(
     )
 
 
+@app.command()
+def export(
+    macro_path: Path = typer.Argument(..., help="Path to YAML macro."),
+    fmt: str = typer.Option("shell", "--format", help="shell | powershell | raycast"),
+    output: Path | None = typer.Option(None, "--output", help="Optional output script path."),
+) -> None:
+    """Export a YAML macro to a Shell, PowerShell, or Raycast script."""
+    from backend.macros.exporter import export_macro_script
+
+    recorder = MacroRecorder()
+    macro = recorder.load_yaml(macro_path)
+    script = export_macro_script(macro, macro_path, fmt=fmt)  # type: ignore[arg-type]
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(script, encoding="utf-8")
+        typer.echo(f"Exported {fmt} script to {output}")
+    else:
+        typer.echo(script)
+
+
 if __name__ == "__main__":
     app()

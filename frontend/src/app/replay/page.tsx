@@ -9,6 +9,7 @@ import {
   studioApi,
   type ActionEventRow,
   type LatencySummary,
+  type ProviderComparison,
   type SessionSummary,
 } from "../../lib/api";
 
@@ -17,6 +18,7 @@ export default function ReplayPage() {
   const [selectedId, setSelectedId] = useState<string>("");
   const [events, setEvents] = useState<ActionEventRow[]>([]);
   const [summary, setSummary] = useState<LatencySummary | null>(null);
+  const [comparisons, setComparisons] = useState<ProviderComparison[]>([]);
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
 
   useEffect(() => {
@@ -28,6 +30,10 @@ export default function ReplayPage() {
           setSelectedId(res.sessions[0].id);
         }
       })
+      .catch(() => {});
+    studioApi
+      .compareSessions()
+      .then((res) => setComparisons(res.providers))
       .catch(() => {});
   }, []);
 
@@ -115,6 +121,50 @@ export default function ReplayPage() {
         />
         <LatencyChart points={chartPoints} />
       </div>
+
+      {comparisons.length > 0 && (
+        <GlassCard
+          title="Multi-Provider Latency Comparison"
+          subtitle="Average stage timings and P50/P95 totals across providers"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-black/[0.08] text-[#6B7280]">
+                <tr>
+                  <th className="py-2 pr-4">Provider</th>
+                  <th className="py-2 pr-4">Sessions</th>
+                  <th className="py-2 pr-4">Avg Capture</th>
+                  <th className="py-2 pr-4">Avg Inference</th>
+                  <th className="py-2 pr-4">P50 Total</th>
+                  <th className="py-2">P95 Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/[0.06] font-mono">
+                {comparisons.map((row) => (
+                  <tr key={row.provider}>
+                    <td className="py-2 pr-4 font-medium text-[#B47B1B]">
+                      {row.provider}
+                    </td>
+                    <td className="py-2 pr-4 text-[#1D2129]">{row.sessions}</td>
+                    <td className="py-2 pr-4 text-[#6B7280]">
+                      {row.avg_capture_ms.toFixed(1)} ms
+                    </td>
+                    <td className="py-2 pr-4 text-[#6B7280]">
+                      {row.avg_inference_ms.toFixed(1)} ms
+                    </td>
+                    <td className="py-2 pr-4 text-[#1D2129]">
+                      {row.avg_p50_ms.toFixed(1)} ms
+                    </td>
+                    <td className="py-2 text-[#1D2129]">
+                      {row.avg_p95_ms.toFixed(1)} ms
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </GlassCard>
+      )}
     </div>
   );
 }

@@ -18,8 +18,9 @@ from pydantic import BaseModel
 from backend.bridge.brain_client import BrainClient, RunMode
 from backend.bridge.mcp_guard import DEFAULT_EXCLUDED_APPS, McpGuard, McpPolicy
 from backend.config import get_settings
+from backend.macros.exporter import ExportFormat, export_macro_script
 from backend.macros.recorder import MacroRecorder
-from backend.macros.runner import MacroRunner
+from backend.macros.runner import BrainActionExecutor, MacroRunner
 from backend.profiler.parser import parse_replay_output
 from backend.profiler.storage import StudioStorage
 from backend.tasks.manager import TaskManager
@@ -230,6 +231,38 @@ async def list_sessions() -> dict[str, Any]:
     return {"sessions": state.storage.list_sessions()}
 
 
+@app.get("/api/sessions/compare")
+async def compare_sessions() -> dict[str, Any]:
+    """Aggregate P50/P95 and stage latency averages grouped by provider."""
+    sessions = state.storage.list_sessions(limit=100)
+    by_provider: dict[str, list[dict[str, Any]]] = {}
+    for sess in sessions:
+        summary = state.storage.get_latency_summary(sess["id"])
+        if summary["event_count"] == 0:
+            continue
+        by_provider.setdefault(sess["provider"], []).append(summary)
+
+    comparisons: list[dict[str, Any]] = []
+    for provider, items in sorted(by_provider.items()):
+        n = len(items)
+        comparisons.append(
+            {
+                "provider": provider,
+                "sessions": n,
+                "avg_capture_ms": round(sum(i["avg_capture_ms"] for i in items) / n, 2),
+                "avg_inference_ms": round(
+                    sum(i["avg_inference_ms"] for i in items) / n, 2
+                ),
+                "avg_execution_ms": round(
+                    sum(i["avg_execution_ms"] for i in items) / n, 2
+                ),
+                "avg_p50_ms": round(sum(i["p50_total_ms"] for i in items) / n, 2),
+                "avg_p95_ms": round(sum(i["p95_total_ms"] for i in items) / n, 2),
+            }
+        )
+    return {"providers": comparisons}
+
+
 @app.get("/api/sessions/{session_id}")
 async def get_session(session_id: str) -> dict[str, Any]:
     session = state.storage.get_session(session_id)
@@ -344,6 +377,19 @@ async def record_macro_from_session(
     return {"name": macro.name, "path": str(saved), "steps": len(macro.steps)}
 
 
+@app.get("/api/macros/{name}/export")
+async def export_macro_endpoint(name: str, fmt: ExportFormat = "shell") -> dict[str, Any]:
+    yaml_path = _find_macro_file(name)
+    if yaml_path is None:
+        raise HTTPException(status_code=404, detail=f"Macro '{name}' not found")
+    macro = state.recorder.load_yaml(yaml_path)
+    return {
+        "name": macro.name,
+        "format": fmt,
+        "script": export_macro_script(macro, yaml_path, fmt=fmt),
+    }
+
+
 @app.post("/api/macros/{name}/run")
 async def run_macro_by_name(name: str, req: MacroRunRequest) -> dict[str, Any]:
     yaml_path = _find_macro_file(name)
@@ -352,11 +398,15 @@ async def run_macro_by_name(name: str, req: MacroRunRequest) -> dict[str, Any]:
     macro = state.recorder.load_yaml(yaml_path)
     provider = req.fallback_provider or state.active_provider
     client = BrainClient(
+        ws_url=settings.brain_ws_url,
         provider=provider,
         mode="dry-run" if req.dry_run else "drive",
         abort_event=state.abort_event,
     )
-    runner = MacroRunner(brain_client=client, abort_event=state.abort_event)
+    executor = None if req.dry_run else BrainActionExecutor(client)
+    runner = MacroRunner(
+        brain_client=client, executor=executor, abort_event=state.abort_event
+    )
 
     ui_provider = None
     if req.simulate_drift and macro.steps:
