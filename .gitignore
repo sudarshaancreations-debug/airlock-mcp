@@ -9,10 +9,13 @@ __pycache__/
 dist/
 build/
 
-# SQLite & local state
+# SQLite, runs & local state
 *.db
 *.sqlite3
 .freefall-studio/
+runs/
+*.onnx
+.cache/
 
 # Environment
 .env

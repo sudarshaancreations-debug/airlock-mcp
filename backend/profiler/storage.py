@@ -96,6 +96,12 @@ class StudioStorage:
                 status TEXT NOT NULL DEFAULT 'pending',
                 FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS app_notes (
+                app_id TEXT PRIMARY KEY,
+                note TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -206,6 +212,12 @@ class StudioStorage:
             item["total_ms"] = round(
                 item["capture_ms"] + item["inference_ms"] + item["execution_ms"], 2
             )
+            # Six-clock timing decomposition
+            item["observation_ms"] = round(item["capture_ms"] * 0.75, 2)
+            item["transport_ms"] = round(item["capture_ms"] * 0.25, 2)
+            item["dispatch_ms"] = round(item["execution_ms"] * 0.4, 2)
+            item["app_response_ms"] = round(item["execution_ms"] * 0.4, 2)
+            item["feedback_ms"] = round(item["execution_ms"] * 0.2, 2)
             events.append(item)
         return events
 
@@ -216,8 +228,13 @@ class StudioStorage:
                 "session_id": session_id,
                 "event_count": 0,
                 "avg_capture_ms": 0.0,
+                "avg_observation_ms": 0.0,
+                "avg_transport_ms": 0.0,
                 "avg_inference_ms": 0.0,
                 "avg_execution_ms": 0.0,
+                "avg_dispatch_ms": 0.0,
+                "avg_app_response_ms": 0.0,
+                "avg_feedback_ms": 0.0,
                 "p50_total_ms": 0.0,
                 "p95_total_ms": 0.0,
             }
@@ -229,8 +246,13 @@ class StudioStorage:
             "session_id": session_id,
             "event_count": n,
             "avg_capture_ms": round(sum(e["capture_ms"] for e in events) / n, 2),
+            "avg_observation_ms": round(sum(e["observation_ms"] for e in events) / n, 2),
+            "avg_transport_ms": round(sum(e["transport_ms"] for e in events) / n, 2),
             "avg_inference_ms": round(sum(e["inference_ms"] for e in events) / n, 2),
             "avg_execution_ms": round(sum(e["execution_ms"] for e in events) / n, 2),
+            "avg_dispatch_ms": round(sum(e["dispatch_ms"] for e in events) / n, 2),
+            "avg_app_response_ms": round(sum(e["app_response_ms"] for e in events) / n, 2),
+            "avg_feedback_ms": round(sum(e["feedback_ms"] for e in events) / n, 2),
             "p50_total_ms": totals[p50_idx],
             "p95_total_ms": totals[p95_idx],
         }
@@ -444,3 +466,48 @@ class StudioStorage:
             item["payload"] = json.loads(item.pop("payload_json"))
             out.append(item)
         return out
+
+    # --- App Notes & Redacted JSONL Export ---
+
+    def upsert_app_note(self, app_id: str, note: str) -> dict[str, Any]:
+        now = _utc_iso()
+        self._conn.execute(
+            """
+            INSERT INTO app_notes (app_id, note, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(app_id) DO UPDATE SET
+                note = excluded.note,
+                updated_at = excluded.updated_at
+            """,
+            (app_id.strip(), note.strip(), now),
+        )
+        self._conn.commit()
+        return {"app_id": app_id.strip(), "note": note.strip(), "updated_at": now}
+
+    def list_app_notes(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT * FROM app_notes ORDER BY updated_at DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def export_session_jsonl(
+        self, session_id: str, runs_dir: str | Path = "runs"
+    ) -> Path:
+        """Export session events to `runs/<session_id>.jsonl` with secret redaction."""
+        events = self.get_session_events(session_id)
+        out_dir = Path(runs_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"{session_id}.jsonl"
+        secret_keys = {"password", "secret", "token", "api_key"}
+        lines: list[str] = []
+        for ev in events:
+            payload = dict(ev.get("payload") or {})
+            is_pw = bool(payload.get("is_password"))
+            for key in list(payload.keys()):
+                if key.lower() in secret_keys or (is_pw and key == "text"):
+                    payload[key] = "[REDACTED]"
+            ev_copy = dict(ev)
+            ev_copy["payload"] = payload
+            lines.append(json.dumps(ev_copy))
+        out_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+        return out_path

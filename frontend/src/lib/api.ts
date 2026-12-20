@@ -46,8 +46,13 @@ export interface ActionEventRow {
   target: string;
   payload: Record<string, unknown>;
   capture_ms: number;
+  observation_ms?: number;
+  transport_ms?: number;
   inference_ms: number;
   execution_ms: number;
+  dispatch_ms?: number;
+  app_response_ms?: number;
+  feedback_ms?: number;
   total_ms: number;
   status: string;
 }
@@ -56,8 +61,13 @@ export interface LatencySummary {
   session_id: string;
   event_count: number;
   avg_capture_ms: number;
+  avg_observation_ms?: number;
+  avg_transport_ms?: number;
   avg_inference_ms: number;
   avg_execution_ms: number;
+  avg_dispatch_ms?: number;
+  avg_app_response_ms?: number;
+  avg_feedback_ms?: number;
   p50_total_ms: number;
   p95_total_ms: number;
 }
@@ -291,6 +301,20 @@ export const studioApi = {
       body: JSON.stringify(policy),
     }),
   getMcpAudit: () => fetchJson<{ logs: McpAuditLog[] }>("/api/mcp/audit"),
+  getSettings: () => fetchJson<Record<string, unknown>>("/api/settings"),
+  updateSettings: (payload: Record<string, unknown>) =>
+    fetchJson<Record<string, unknown>>("/api/settings", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  saveAppNote: (app_id: string, note: string) =>
+    fetchJson<{ app_notes: Array<{ app_id: string; note: string }> }>(
+      "/api/settings/notes",
+      {
+        method: "POST",
+        body: JSON.stringify({ app_id, note }),
+      }
+    ),
 };
 
 export function connectLiveSocket(

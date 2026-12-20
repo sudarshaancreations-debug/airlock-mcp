@@ -26,9 +26,13 @@ app = typer.Typer(
 
 @app.command()
 def dev(
+    demo: bool = typer.Option(False, "--demo", help="Run with offline MockDemoStream."),
     port: int = typer.Option(8787, "--port", help="Backend port on 127.0.0.1."),
 ) -> None:
     """Start the Airlock FastAPI + WebSocket server on 127.0.0.1."""
+    if demo:
+        state.demo_mode = True
+        state.active_provider = "fake:demo"
     typer.echo(f"Airlock backend: http://127.0.0.1:{port}")
     typer.echo("Airlock frontend: http://127.0.0.1:3000")
     uvicorn.run("backend.main:app", host="127.0.0.1", port=port, reload=False)
@@ -64,13 +68,17 @@ def record(
 
 @app.command()
 def replay(
-    macro_path: Path = typer.Argument(..., help="Path to YAML macro."),
+    macro_path: Path | None = typer.Argument(None, help="Path to YAML macro."),
     dry_run: bool = typer.Option(True, "--dry-run/--live", help="Simulate without OS input."),
     fallback_provider: str = typer.Option(
         "ollama:local", "--fallback-provider", help="Planner provider for UI drift fallback."
     ),
 ) -> None:
-    """Replay a YAML macro deterministically with LLM fallback on UI drift."""
+    """Replay a YAML macro deterministically or list available macros."""
+    if macro_path is None:
+        macros = sorted(Path("macros").rglob("*.yaml")) if Path("macros").exists() else []
+        typer.echo(json.dumps({"available_macros": [str(m) for m in macros]}, indent=2))
+        return
     recorder = MacroRecorder()
     macro = recorder.load_yaml(macro_path)
     client = BrainClient(provider=fallback_provider)
@@ -85,14 +93,71 @@ def replay(
 def mcp(
     allow_app: str = typer.Option("", "--allow-app", help="Comma-separated allowed apps."),
     exclude_app: str = typer.Option("", "--exclude-app", help="Comma-separated excluded apps."),
+    http: bool = typer.Option(False, "--http", help="Serve MCP over loopback HTTP."),
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host for --http."),
+    port: int = typer.Option(8766, "--port", help="Bind port for --http."),
+    allow_remote: bool = typer.Option(False, "--allow-remote", help="Allow non-loopback host."),
     live: bool = typer.Option(False, "--live", help="Spawn upstream `freefall mcp` subprocess."),
 ) -> None:
-    """Launch or preview the app-scoped `freefall mcp` policy wrapper."""
+    """Launch or preview the app-scoped 9-tool MCP server (stdio or HTTP)."""
     policy = McpPolicy.from_csv(allow_csv=allow_app, exclude_csv=exclude_app)
     guard = McpGuard(policy=policy, storage=state.storage)
+    if http:
+        from backend.mcp.server import (
+            AirlockMcpServer,
+            create_mcp_http_app,
+            validate_mcp_bind_host,
+        )
+
+        validate_mcp_bind_host(host, allow_remote=allow_remote)
+        srv = AirlockMcpServer(
+            guard=guard, storage=state.storage, abort_event=state.abort_event
+        )
+        uvicorn.run(create_mcp_http_app(srv), host=host, port=port, reload=False)
+        return
     typer.echo(json.dumps(guard.to_dict(), indent=2))
     if live:
         subprocess.run(guard.build_freefall_mcp_args(), check=True)
+
+
+@app.command()
+def doctor() -> None:
+    """Check host OS, Python, config path, MCP token, and bundled Freefall status."""
+    import sys
+
+    from backend.config import resolve_config_file
+    from backend.mcp.server import get_expected_mcp_token
+    from backend.platform_info import get_platform_info
+
+    pinfo = get_platform_info()
+    typer.echo(
+        json.dumps(
+            {
+                "platform": pinfo.platform,
+                "display": pinfo.display_name,
+                "python": sys.version.split()[0],
+                "config_file": str(resolve_config_file()),
+                "mcp_token_configured": bool(get_expected_mcp_token()),
+                "stop_hotkey": pinfo.stop_hotkey_label,
+                "ptt_hotkey": pinfo.ptt_hotkey_label,
+            },
+            indent=2,
+        )
+    )
+
+
+@app.command()
+def bench(
+    provider: str = typer.Option("fake:demo", "--provider", help="Provider to benchmark."),
+) -> None:
+    """Run a quick offline 6-clock latency benchmark."""
+
+    async def _run() -> dict[str, object]:
+        client = BrainClient(provider=provider, mode="dry-run", storage=state.storage)
+        events = [ev async for ev in client.stream_events(session_id="bench-local")]
+        return state.storage.get_latency_summary("bench-local") if events else {}
+
+    typer.echo(json.dumps(asyncio.run(_run()), indent=2))
 
 
 @app.command("bench-import")

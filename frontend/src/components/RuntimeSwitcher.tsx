@@ -3,7 +3,17 @@
 import React, { useEffect, useState } from "react";
 import { studioApi, type RunMode } from "../lib/api";
 
-const PROVIDERS = ["ollama:local", "gemini:live", "openai:gpt-4o"];
+const PROVIDERS = [
+  "ollama:local",
+  "lmstudio:local",
+  "vllm:local",
+  "openai:gpt-4o",
+  "anthropic:claude-3-7-sonnet",
+  "gemini:live",
+  "openrouter:auto",
+  "deepseek:chat",
+  "codex-cli",
+];
 const MODES: RunMode[] = ["dry-run", "background", "drive", "guide"];
 
 export function RuntimeSwitcher({

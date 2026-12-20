@@ -20,6 +20,7 @@ export default function ReplayPage() {
   const [summary, setSummary] = useState<LatencySummary | null>(null);
   const [comparisons, setComparisons] = useState<ProviderComparison[]>([]);
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
+  const [showGuidePreview, setShowGuidePreview] = useState(false);
 
   useEffect(() => {
     studioApi
@@ -62,49 +63,66 @@ export default function ReplayPage() {
         title="Visual Session Replay & Latency Profiler"
         subtitle="Inspect click-target coordinates and per-stage capture, inference, and OS execution timings"
         action={
-          <select
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-1.5 text-xs text-gray-800 focus:border-[#B47B1B]/50 focus:outline-none"
-          >
-            {sessions.length === 0 ? (
-              <option value="">No recorded sessions</option>
-            ) : (
-              sessions.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.id} ({s.mode} · {s.total_steps} steps)
-                </option>
-              ))
-            )}
-          </select>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowGuidePreview((v) => !v)}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                showGuidePreview
+                  ? "border-[#D9A44E] bg-[#D9A44E]/15 text-[#B47B1B]"
+                  : "border-black/[0.08] bg-[#EEF0F4] text-[#6B7280]"
+              }`}
+            >
+              {showGuidePreview ? "Guide Preview: ON" : "Guide Preview: OFF"}
+            </button>
+            <select
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-1.5 text-xs text-gray-800 focus:border-[#B47B1B]/50 focus:outline-none"
+            >
+              {sessions.length === 0 ? (
+                <option value="">No recorded sessions</option>
+              ) : (
+                sessions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.id} ({s.mode} · {s.total_steps} steps)
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
         }
       >
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3">
-            <div className="text-[11px] text-gray-500">Frames</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-gray-900">
-              {summary?.event_count ?? 0}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
+          {[
+            ["Observation", summary?.avg_observation_ms ?? 0],
+            ["Transport", summary?.avg_transport_ms ?? 0],
+            ["Inference", summary?.avg_inference_ms ?? 0],
+            ["Dispatch", summary?.avg_dispatch_ms ?? 0],
+            ["App Response", summary?.avg_app_response_ms ?? 0],
+            ["Feedback", summary?.avg_feedback_ms ?? 0],
+          ].map(([label, val]) => (
+            <div
+              key={String(label)}
+              className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3"
+            >
+              <div className="text-[11px] text-[#6B7280]">{label}</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-[#1D2129]">
+                {Number(val).toFixed(1)} ms
+              </div>
             </div>
-          </div>
-          <div className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3">
-            <div className="text-[11px] text-gray-500">Avg Inference</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-[#B47B1B]">
-              {summary?.avg_inference_ms.toFixed(1) ?? "0.0"} ms
-            </div>
-          </div>
-          <div className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3">
-            <div className="text-[11px] text-gray-500">P50 Total</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-gray-900">
-              {summary?.p50_total_ms.toFixed(1) ?? "0.0"} ms
-            </div>
-          </div>
-          <div className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3">
-            <div className="text-[11px] text-gray-500">P95 Total</div>
-            <div className="mt-1 font-mono text-lg font-semibold text-gray-900">
-              {summary?.p95_total_ms.toFixed(1) ?? "0.0"} ms
-            </div>
-          </div>
+          ))}
         </div>
+
+        {showGuidePreview && (
+          <div className="mt-4 flex flex-wrap gap-2 rounded-xl border border-[#D9A44E]/30 bg-[#D9A44E]/10 px-4 py-2.5 text-xs text-[#1D2129]">
+            <span className="font-semibold text-[#B47B1B]">Guide Annotations:</span>
+            <span className="rounded bg-white/80 px-2 py-0.5 font-mono">label</span>
+            <span className="rounded bg-white/80 px-2 py-0.5 font-mono">arrow</span>
+            <span className="rounded bg-white/80 px-2 py-0.5 font-mono">circle</span>
+            <span className="rounded bg-white/80 px-2 py-0.5 font-mono">highlight</span>
+          </div>
+        )}
       </GlassCard>
 
       <ClickOverlayCanvas

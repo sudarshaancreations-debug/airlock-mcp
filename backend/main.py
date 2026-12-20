@@ -73,6 +73,17 @@ class AppState:
         self.active_mode: RunMode = "dry-run"
         self.active_provider: str = settings.default_provider
         self.demo_mode: bool = False
+        self.settings_state: dict[str, Any] = {
+            "safety_countdown_s": 5,
+            "sensitive_categories": ["send", "delete", "pay", "password", "quit", "close"],
+            "pause_on_manual_input": True,
+            "pointer_tolerance_px": 24,
+            "private_app": "",
+            "stt_model": "whisper-local",
+            "stt_language": "en",
+            "spoken_replies": False,
+            "realtime_preview": False,
+        }
         self.ws_clients: set[WebSocket] = set()
         self.task_manager = TaskManager(
             storage=self.storage,
@@ -569,6 +580,46 @@ async def finish_teach_task(task_id: str, req: TeachTaskRequest) -> dict[str, An
 
 
 
+
+
+@app.get("/api/settings")
+async def get_app_settings() -> dict[str, Any]:
+    pinfo = get_platform_info()
+    return {
+        **state.settings_state,
+        "platform": pinfo.platform,
+        "platform_display": pinfo.display_name,
+        "app_notes": state.storage.list_app_notes(),
+        "exclude_apps": state.mcp_guard.policy.exclude_apps,
+    }
+
+
+@app.put("/api/settings")
+async def update_app_settings(payload: dict[str, Any]) -> dict[str, Any]:
+    for key in (
+        "safety_countdown_s",
+        "sensitive_categories",
+        "pause_on_manual_input",
+        "pointer_tolerance_px",
+        "private_app",
+        "stt_model",
+        "stt_language",
+        "spoken_replies",
+        "realtime_preview",
+    ):
+        if key in payload:
+            state.settings_state[key] = payload[key]
+    return await get_app_settings()
+
+
+@app.post("/api/settings/notes")
+async def save_app_note(payload: dict[str, Any]) -> dict[str, Any]:
+    app_id = str(payload.get("app_id", "")).strip()
+    note = str(payload.get("note", "")).strip()
+    if not app_id or not note:
+        raise HTTPException(status_code=400, detail="app_id and note are required")
+    saved = state.storage.upsert_app_note(app_id, note)
+    return {"note": saved, "app_notes": state.storage.list_app_notes()}
 
 
 @app.get("/api/mcp/policy")
