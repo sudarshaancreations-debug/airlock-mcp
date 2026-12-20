@@ -48,35 +48,32 @@ Airlock (`airlock-mcp`) is an all-in-one, MIT-licensed desktop agent workbench t
 
 ## Quick Start
 
-### macOS / Linux (zsh / bash)
+### macOS (Apple Silicon / Intel)
 
 ```bash
 git clone https://github.com/sudarshaancreations-debug/airlock-mcp.git
 cd airlock-mcp
-
-uv venv .venv
-source .venv/bin/activate
-uv pip install -e ".[dev]"
-
-cd frontend && npm install && npm run build && cd ..
-airlock dev --demo
+./scripts/install.sh
+.venv/bin/airlock dev --demo
 ```
 
-### Windows (PowerShell)
+- Emergency Kill-Switch: **`⌘⇧X`** (or double-`Escape`)
+- Optional macOS companion: `macos/`
+
+### Windows 10 / 11 (PowerShell)
 
 ```powershell
 git clone https://github.com/sudarshaancreations-debug/airlock-mcp.git
 cd airlock-mcp
-
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-
-cd frontend; npm install; npm run build; cd ..
-airlock dev --demo
+.\scripts\install.ps1
+.\.venv\Scripts\airlock.exe dev --demo
 ```
 
-Open **http://127.0.0.1:8787** in your browser.
+- Emergency Kill-Switch: **`Ctrl+Shift+X`** (or double-`Escape`)
+- Windows System-Tray & Click-Through Guide Overlay: `python windows/tray_app.py`
+- Standalone executable build (unsigned preview): `.\windows\build_windows.ps1` → `dist\Airlock\Airlock.exe`
+
+Open **http://127.0.0.1:8787** in your browser. **100% free & open-source (MIT):** bring your own API key (`gemini:live`, `openai`) or run a free local model (`ollama:local`).
 
 ---
 

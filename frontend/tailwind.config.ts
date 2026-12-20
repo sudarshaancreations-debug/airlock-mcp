@@ -13,6 +13,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "Segoe UI Variable",
+          "Segoe UI",
           "SF Pro Display",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -20,6 +22,7 @@ const config: Config = {
           "sans-serif",
         ],
         mono: [
+          "Cascadia Mono",
           "SF Mono",
           "ui-monospace",
           "SFMono-Regular",

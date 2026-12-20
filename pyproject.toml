@@ -18,6 +18,7 @@ dependencies = [
     "pyyaml>=6.0.2,<7.0.0",
     "typer>=0.12.5,<1.0.0",
     "httpx>=0.27.2,<1.0.0",
+    "platformdirs>=4.3.0,<5.0.0",
     # Bundled Freefall core dependencies
     "mcp>=1.30.0,<2.0.0",
     "pillow>=12.0.0,<14.0.0",
@@ -43,6 +44,26 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+macos = [
+    "pyobjc-core>=13.0; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=13.0; sys_platform == 'darwin'",
+    "pyobjc-framework-Quartz>=13.0; sys_platform == 'darwin'",
+    "pyobjc-framework-ScreenCaptureKit>=13.0; sys_platform == 'darwin'",
+    "pyobjc-framework-ApplicationServices>=13.0; sys_platform == 'darwin'",
+]
+windows = [
+    "pywinauto>=0.6.8; sys_platform == 'win32'",
+    "mss>=10.0.0; sys_platform == 'win32'",
+    "pynput>=1.7.7; sys_platform == 'win32'",
+    "sounddevice>=0.5.0; sys_platform == 'win32'",
+    "pystray>=0.19.5; sys_platform == 'win32'",
+    "pillow>=12.0.0; sys_platform == 'win32'",
+    "psutil>=6.0.0; sys_platform == 'win32'",
+    "platformdirs>=4.3.0",
+]
+windows-gpu = [
+    "dxcam>=0.0.5; sys_platform == 'win32'",
+]
 dev = [
     "pytest>=8.3.0,<9.0.0",
     "pytest-asyncio>=0.24.0,<1.0.0",

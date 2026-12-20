@@ -21,6 +21,7 @@ from backend.config import get_settings
 from backend.macros.exporter import ExportFormat, export_macro_script
 from backend.macros.recorder import MacroRecorder
 from backend.macros.runner import BrainActionExecutor, MacroRunner
+from backend.platform_info import get_platform_info
 from backend.profiler.parser import parse_replay_output
 from backend.profiler.storage import StudioStorage
 from backend.tasks.manager import TaskManager
@@ -162,12 +163,18 @@ async def _broadcast_event(payload: dict[str, Any]) -> None:
 
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
+    pinfo = get_platform_info()
     return {
         "status": "halted" if state.abort_event.is_set() else "ok",
         "halted": state.abort_event.is_set(),
         "mode": state.active_mode,
         "provider": state.active_provider,
         "demo_mode": state.demo_mode,
+        "platform": pinfo.platform,
+        "platform_display": pinfo.display_name,
+        "stop_hotkey_label": pinfo.stop_hotkey_label,
+        "ptt_hotkey_label": pinfo.ptt_hotkey_label,
+        "default_excluded_apps": list(pinfo.default_excluded_apps),
     }
 
 
@@ -202,10 +209,16 @@ async def reset_emergency_stop() -> dict[str, Any]:
 
 @app.get("/api/runtime/config")
 async def get_runtime_config() -> dict[str, Any]:
+    pinfo = get_platform_info()
     return {
         "provider": state.active_provider,
         "mode": state.active_mode,
         "halted": state.abort_event.is_set(),
+        "platform": pinfo.platform,
+        "platform_display": pinfo.display_name,
+        "stop_hotkey_label": pinfo.stop_hotkey_label,
+        "ptt_hotkey_label": pinfo.ptt_hotkey_label,
+        "default_excluded_apps": list(pinfo.default_excluded_apps),
     }
 
 

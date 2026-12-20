@@ -5,13 +5,22 @@ import type { McpPolicyState } from "../lib/api";
 import { GlassCard } from "./GlassCard";
 
 const PRESETS: Record<string, { allow_apps: string[]; exclude_apps: string[] }> = {
-  "Safe Browser + Notes": {
+  "macOS Safe Preset": {
     allow_apps: ["Safari", "Notes"],
     exclude_apps: ["1Password", "Keychain Access", "Bitwarden", "System Settings"],
   },
+  "Windows Safe Preset": {
+    allow_apps: ["msedge.exe", "notepad.exe", "code.exe"],
+    exclude_apps: [
+      "1Password.exe",
+      "KeePassXC.exe",
+      "CredentialUIBroker.exe",
+      "SystemSettings.exe",
+    ],
+  },
   "Strict Coding Only": {
-    allow_apps: ["Terminal", "Visual Studio Code", "Cursor"],
-    exclude_apps: ["1Password", "Keychain Access", "Mail", "Messages", "System Settings"],
+    allow_apps: ["Terminal", "Visual Studio Code", "Cursor", "code.exe"],
+    exclude_apps: ["1Password", "Keychain Access", "1Password.exe", "KeePassXC.exe"],
   },
 };
 

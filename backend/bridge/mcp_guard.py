@@ -5,20 +5,23 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from backend.platform_info import MACOS_EXCLUDED_APPS
 from backend.profiler.storage import StudioStorage
 
-DEFAULT_EXCLUDED_APPS: tuple[str, ...] = (
-    "1Password",
-    "Keychain Access",
+DEFAULT_EXCLUDED_APPS: tuple[str, ...] = MACOS_EXCLUDED_APPS + (
     "Credential Manager",
-    "Bitwarden",
+    "CredentialUIBroker.exe",
     "KeePass",
-    "Dashlane",
-    "LastPass",
-    "System Settings",
+    "KeePassXC.exe",
+    "WindowsSecurity.exe",
     "Task Manager",
-    "Apple Wallet",
+    "Taskmgr.exe",
 )
+
+
+def _norm_app(name: str) -> str:
+    low = name.strip().lower()
+    return low[:-4] if low.endswith(".exe") else low
 
 
 @dataclass(slots=True)
@@ -60,14 +63,14 @@ class McpGuard:
     ) -> None:
         self.policy = policy or McpPolicy()
         self.storage = storage
-        self._allow_norm = {a.lower() for a in self.policy.allow_apps}
-        self._exclude_norm = {e.lower() for e in self.policy.exclude_apps}
+        self._allow_norm = {_norm_app(a) for a in self.policy.allow_apps}
+        self._exclude_norm = {_norm_app(e) for e in self.policy.exclude_apps}
 
     def is_app_allowed(self, app_name: str | None) -> bool:
-        """Return True iff `app_name` is permitted by exclude and allow lists."""
+        """Return True iff `app_name` is permitted (case-insensitive, ignores `.exe`)."""
         if not app_name:
             return not bool(self._allow_norm)
-        norm = app_name.strip().lower()
+        norm = _norm_app(app_name)
         if norm in self._exclude_norm:
             return False
         if self._allow_norm and norm not in self._allow_norm:

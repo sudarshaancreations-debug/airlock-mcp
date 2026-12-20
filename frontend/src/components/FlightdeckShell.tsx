@@ -12,17 +12,28 @@ const NAV_ITEMS = [
   { href: "/tasks", label: "Tasks" },
   { href: "/macros", label: "Macro Library" },
   { href: "/mcp", label: "MCP Guard" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function FlightdeckShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [halted, setHalted] = useState(false);
+  const [platformDisplay, setPlatformDisplay] = useState("macOS");
+  const [stopHotkey, setStopHotkey] = useState("⌘⇧X");
   const lastEscRef = useRef<number>(0);
 
   useEffect(() => {
+    if (typeof navigator !== "undefined" && /Win/i.test(navigator.platform)) {
+      setPlatformDisplay("Windows");
+      setStopHotkey("Ctrl+Shift+X");
+    }
     studioApi
       .health()
-      .then((h) => setHalted(Boolean(h.halted)))
+      .then((h) => {
+        setHalted(Boolean(h.halted));
+        if (h.platform_display) setPlatformDisplay(h.platform_display);
+        if (h.stop_hotkey_label) setStopHotkey(h.stop_hotkey_label);
+      })
       .catch(() => {});
   }, []);
 
@@ -81,7 +92,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
               Airlock
             </span>
             <span className="rounded-md border border-black/[0.08] bg-[#EEF0F4] px-2 py-0.5 font-mono text-[10px] text-gray-600">
-              v1.0.0
+              {platformDisplay} · v1.1.0
             </span>
           </div>
 
@@ -92,7 +103,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
               onClick={() => void triggerStop()}
               className="rounded-xl border border-[#C83A32]/70 bg-[#C83A32] px-3.5 py-1.5 font-mono text-xs font-semibold text-white shadow-sm transition hover:bg-[#b2322b]"
             >
-              STOP (⌘⇧X)
+              STOP ({stopHotkey})
             </button>
           </div>
         </div>

@@ -9,12 +9,22 @@ export interface HealthResponse {
   mode: RunMode;
   provider: string;
   demo_mode: boolean;
+  platform?: "darwin" | "win32" | "linux";
+  platform_display?: string;
+  stop_hotkey_label?: string;
+  ptt_hotkey_label?: string;
+  default_excluded_apps?: string[];
 }
 
 export interface RuntimeConfig {
   provider: string;
   mode: RunMode;
   halted: boolean;
+  platform?: "darwin" | "win32" | "linux";
+  platform_display?: string;
+  stop_hotkey_label?: string;
+  ptt_hotkey_label?: string;
+  default_excluded_apps?: string[];
 }
 
 export interface SessionSummary {
