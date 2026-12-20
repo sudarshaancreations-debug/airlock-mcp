@@ -20,8 +20,8 @@ from backend.main import state
 from backend.profiler.parser import parse_bench_output
 
 app = typer.Typer(
-    name="freefall-studio",
-    help="Freefall Flightdeck CLI: local workbench, macro recorder, profiler, and MCP guard.",
+    name="airlock",
+    help="Airlock CLI: local workbench, macro recorder, profiler, and app-scoped MCP guard.",
 )
 
 
@@ -30,11 +30,11 @@ def dev(
     demo: bool = typer.Option(False, "--demo", help="Enable offline MockDemoStream mode."),
     port: int = typer.Option(8787, "--port", help="Backend port on 127.0.0.1."),
 ) -> None:
-    """Start the Freefall Flightdeck FastAPI + WebSocket server on 127.0.0.1."""
+    """Start the Airlock FastAPI + WebSocket server on 127.0.0.1."""
     settings = get_settings()
     state.demo_mode = demo or settings.default_provider.startswith("fake:")
-    typer.echo(f"Freefall Flightdeck backend: http://127.0.0.1:{port}")
-    typer.echo("Freefall Flightdeck frontend: http://127.0.0.1:3000")
+    typer.echo(f"Airlock backend: http://127.0.0.1:{port}")
+    typer.echo("Airlock frontend: http://127.0.0.1:3000")
     uvicorn.run("backend.main:app", host="127.0.0.1", port=port, reload=False)
 
 

@@ -1,6 +1,6 @@
-# Freefall Flightdeck
+# Airlock
 
-All-in-one, MIT-licensed macOS agent & workbench bundling [Freefall](https://github.com/walidboulanouar/freefall) (`freefall`) together with **Freefall Flightdeck** (`freefall-studio`) — Luminous Apple Liquid Glass observability, visual click-target replay, latency profiling, teach-once autonomous tasks, and app-scoped MCP guardrails.
+All-in-one, MIT-licensed macOS agent & **Luminous Apple Liquid Glass** workbench bundling [Freefall](https://github.com/walidboulanouar/freefall) (`freefall`) together with **Airlock** (`airlock` / `freefall-studio`) — visual click-target replay, latency profiling, teach-once autonomous tasks, and app-scoped MCP guardrails.
 
 **One repo, one install:** No separate `freefall` download required.
 
@@ -20,18 +20,19 @@ All-in-one, MIT-licensed macOS agent & workbench bundling [Freefall](https://git
 ## Quick Start (Single Install)
 
 ```bash
-cd freefall-studio
+git clone https://github.com/<your-username>/airlock-mcp.git
+cd airlock-mcp
 uv venv .venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
 cd frontend && npm install && npm run build && cd ..
 
 # Verify both CLIs are installed
+airlock --help
 freefall --help
-freefall-studio --help
 
-# Start Flightdeck on http://127.0.0.1:8787
-freefall-studio dev --demo
+# Start Airlock on http://127.0.0.1:8787
+airlock dev --demo
 ```
 
 ## Verification

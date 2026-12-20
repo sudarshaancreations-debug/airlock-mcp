@@ -3,9 +3,9 @@ requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "freefall-studio"
+name = "airlock-mcp"
 version = "1.0.0"
-description = "Freefall Flightdeck: bundled Freefall agent + Obsidian/Luminous Liquid Glass workbench, click-target replay, latency profiler, macro runner, and MCP guardrails."
+description = "Airlock: bundled Freefall agent + Luminous Liquid Glass workbench with click-target replay, latency profiler, teach-once tasks, and app-scoped MCP guardrails."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -50,6 +50,7 @@ dev = [
 ]
 
 [project.scripts]
+airlock = "backend.cli:app"
 freefall = "freefall.cli:main"
 freefall-studio = "backend.cli:app"
 

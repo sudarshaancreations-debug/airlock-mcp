@@ -78,10 +78,10 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
               }`}
             />
             <span className="text-sm font-semibold tracking-tight text-gray-900">
-              Freefall Flightdeck
+              Airlock
             </span>
             <span className="rounded-md border border-black/[0.08] bg-[#EEF0F4] px-2 py-0.5 font-mono text-[10px] text-gray-600">
-              v1.0
+              v1.0.0
             </span>
           </div>
 

@@ -27,11 +27,11 @@ from backend.tasks.manager import TaskManager
 settings = get_settings()
 
 app = FastAPI(
-    title="Freefall Flightdeck",
+    title="Airlock",
     version="1.0.0",
     description=(
-        "Observability, visual click-target replay, latency profiling, "
-        "teach-once tasks, and MCP guardrails for Freefall."
+        "Airlock workbench: observability, visual click-target replay, latency profiling, "
+        "teach-once tasks, and app-scoped MCP guardrails for Freefall."
     ),
 )
 
@@ -178,7 +178,7 @@ async def emergency_stop() -> dict[str, Any]:
         event_id=f"stop-{uuid.uuid4().hex[:8]}",
         session_id="system-safety",
         action_type="emergency_stop",
-        target="Flightdeck",
+        target="Airlock",
         payload={"halted": True, "timestamp": ts},
         status="halted",
         mode=state.active_mode,

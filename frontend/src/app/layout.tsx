@@ -3,7 +3,7 @@ import { FlightdeckShell } from "../components/FlightdeckShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Freefall Flightdeck",
+  title: "Airlock",
   description:
     "Luminous Apple Liquid Glass workbench for Freefall: visual click-target replay, latency profiling, teach-once tasks, and MCP guardrails.",
 };
