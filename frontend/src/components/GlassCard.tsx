@@ -17,10 +17,10 @@ export function GlassCard({
 }: GlassCardProps) {
   return (
     <section
-      className={`rounded-2xl border border-white/90 bg-white/[0.72] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.04] backdrop-blur-[48px] ${className}`}
+      className={`rounded-2xl border border-white/90 bg-white/[0.72] p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.04] backdrop-blur-[48px] ${className}`}
     >
       {(title || action) && (
-        <header className="mb-5 flex items-start justify-between gap-4 border-b border-black/[0.06] pb-3.5">
+        <header className="mb-3 flex items-start justify-between gap-3 border-b border-black/[0.06] pb-2.5">
           <div>
             {title && (
               <h2 className="text-sm font-semibold tracking-tight text-[#1D2129]">

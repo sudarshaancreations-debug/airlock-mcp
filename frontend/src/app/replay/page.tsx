@@ -58,7 +58,7 @@ export default function ReplayPage() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <GlassCard
         title="Visual Session Replay & Latency Profiler"
         subtitle="Inspect click-target coordinates and per-stage capture, inference, and OS execution timings"
@@ -125,20 +125,20 @@ export default function ReplayPage() {
         )}
       </GlassCard>
 
-      <ClickOverlayCanvas
-        events={events}
-        selectedStepIndex={selectedStep}
-        onSelectStep={setSelectedStep}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ClickOverlayCanvas
+          events={events}
+          selectedStepIndex={selectedStep}
+          onSelectStep={setSelectedStep}
+        />
         <ActionTimeline
           events={events}
           selectedIndex={selectedStep}
           onSelect={setSelectedStep}
         />
-        <LatencyChart points={chartPoints} />
       </div>
+
+      <LatencyChart points={chartPoints} />
 
       {comparisons.length > 0 && (
         <GlassCard

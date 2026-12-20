@@ -123,7 +123,7 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <GlassCard
         title="Teach-Once Autonomous Task Manager"
         subtitle="Create a task, teach it step-by-step or record automatically, and run the autonomous queue"
@@ -161,7 +161,7 @@ export default function TasksPage() {
       </GlassCard>
 
       {/* Two-Column Layout: Task Queue (Left) + Step-by-Step Teaching & Live Inspector (Right) */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <GlassCard title={`Task Queue (${tasks.length})`}>
           {tasks.length === 0 ? (
             <p className="py-8 text-center text-xs text-[#6B7280]">

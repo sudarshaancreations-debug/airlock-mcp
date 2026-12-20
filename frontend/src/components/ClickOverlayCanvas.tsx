@@ -62,7 +62,7 @@ export function ClickOverlayCanvas({
         )
       }
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-black/[0.08] bg-[#EEF0F4]/90">
+      <div className="relative aspect-[16/10] max-h-[300px] w-full overflow-hidden rounded-xl border border-black/[0.08] bg-[#EEF0F4]/90">
         {/* Subtle daylight macOS viewport grid */}
         <div
           className="absolute inset-0 opacity-60"

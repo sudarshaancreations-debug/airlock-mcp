@@ -81,7 +81,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-transparent text-gray-900 antialiased selection:bg-[#B47B1B]/15 selection:text-[#B47B1B]">
       {/* Top Luminous Liquid Glass Header */}
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/75 backdrop-blur-[48px]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
           <div className="flex items-center gap-3">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
@@ -127,8 +127,8 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Bento Layout */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-6 md:flex-row">
-        <aside className="flex shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/75 p-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] backdrop-blur-[48px] md:w-56">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-4 md:flex-row">
+        <aside className="flex shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/75 p-3 shadow-[0_8px_30px_rgba(15,23,42,0.05)] backdrop-blur-[48px] md:w-48">
           <nav className="flex flex-row gap-1 md:flex-col">
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href;
@@ -136,7 +136,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+                  className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition ${
                     active
                       ? "border-[#B47B1B]/25 bg-[#B47B1B]/10 text-[#B47B1B]"
                       : "border-transparent text-gray-600 hover:border-black/[0.06] hover:bg-white/80 hover:text-gray-900"
@@ -148,7 +148,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="mt-6 hidden rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3 text-[11px] text-gray-600 md:block">
+          <div className="mt-4 hidden rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-2.5 text-[11px] text-gray-600 md:block">
             <div className="flex items-center justify-between">
               <span>API</span>
               <span className="font-mono font-medium text-[#B47B1B]">
@@ -164,7 +164,7 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 space-y-6">{children}</main>
+        <main className="min-w-0 flex-1 space-y-4">{children}</main>
       </div>
     </div>
   );
