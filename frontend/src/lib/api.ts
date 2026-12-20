@@ -1,5 +1,11 @@
-export const API_BASE = "http://127.0.0.1:8787";
-export const WS_BASE = "ws://127.0.0.1:8787";
+export const API_BASE =
+  typeof window !== "undefined" && window.location.port !== "3000"
+    ? window.location.origin
+    : "http://127.0.0.1:8787";
+export const WS_BASE =
+  typeof window !== "undefined" && window.location.port !== "3000"
+    ? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`
+    : "ws://127.0.0.1:8787";
 
 export type RunMode = "dry-run" | "background" | "drive" | "guide";
 

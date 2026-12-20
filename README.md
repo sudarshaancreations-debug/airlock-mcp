@@ -11,6 +11,15 @@ Airlock (`airlock-mcp`) is an all-in-one, MIT-licensed desktop agent workbench t
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![macOS & Windows](https://img.shields.io/badge/OS-macOS%20%7C%20Windows-black.svg)](#requirements)
 
+![Airlock Visual Replay & Six-Clock Latency Profiler](docs/screenshots/replay.png)
+
+<details>
+<summary>More screenshots: Teach-Once Task Manager</summary>
+
+![Airlock Teach-Once Autonomous Task Manager](docs/screenshots/tasks.png)
+
+</details>
+
 ---
 
 ## Key Features
