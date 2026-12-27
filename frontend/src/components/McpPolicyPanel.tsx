@@ -88,31 +88,33 @@ export function McpPolicyPanel({
           </div>
           <div className="flex gap-2">
             <input
+              aria-label="Allowed app name"
               value={allowInput}
               onChange={(e) => setAllowInput(e.target.value)}
               placeholder="Add app (e.g. Safari)"
-              className="w-full rounded-lg border border-black/[0.08] bg-[#EEF0F4] px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#B47B1B]/50 focus:outline-none"
+              className="w-full rounded-lg border border-black/[0.08] bg-[var(--surface-well)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40"
             />
             <button
               type="button"
               onClick={addAllow}
-              className="rounded-lg border border-[#B47B1B]/35 bg-[#B47B1B]/15 px-3 py-1.5 text-xs font-semibold text-[#B47B1B] hover:bg-[#B47B1B]/25"
+              className="min-h-[32px] rounded-lg border border-[#D9A44E]/45 bg-[#D9A44E]/15 px-3 py-1.5 text-xs font-semibold text-[#8A5B10] hover:bg-[#D9A44E]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
             >
               Add
             </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {allowApps.map((app) => (
               <button
                 key={app}
                 type="button"
+                aria-label={`Remove ${app} from allowlist`}
                 onClick={() =>
                   void applyUpdate(
                     allowApps.filter((a) => a !== app),
                     excludeApps
                   )
                 }
-                className="rounded-md border border-black/[0.08] bg-[#EEF0F4] px-2 py-0.5 text-xs text-gray-800 hover:border-[#C83A32]/50"
+                className="min-h-[32px] rounded-md border border-black/[0.08] bg-[var(--surface-well)] px-2.5 py-1 text-xs text-[var(--ink-primary)] hover:border-[#C83A32]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
               >
                 {app} &times;
               </button>
@@ -126,31 +128,33 @@ export function McpPolicyPanel({
           </div>
           <div className="flex gap-2">
             <input
+              aria-label="Excluded app name"
               value={excludeInput}
               onChange={(e) => setExcludeInput(e.target.value)}
               placeholder="Exclude app (e.g. 1Password)"
-              className="w-full rounded-lg border border-black/[0.08] bg-[#EEF0F4] px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#B47B1B]/50 focus:outline-none"
+              className="w-full rounded-lg border border-black/[0.08] bg-[var(--surface-well)] px-3 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40"
             />
             <button
               type="button"
               onClick={addExclude}
-              className="rounded-lg border border-[#C83A32]/35 bg-[#C83A32]/10 px-3 py-1.5 text-xs font-semibold text-[#C83A32] hover:bg-[#C83A32]/20"
+              className="min-h-[32px] rounded-lg border border-[#C83A32]/35 bg-[#C83A32]/10 px-3 py-1.5 text-xs font-semibold text-[#A62821] hover:bg-[#C83A32]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83A32]/60"
             >
               Block
             </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {excludeApps.map((app) => (
               <button
                 key={app}
                 type="button"
+                aria-label={`Unblock ${app}`}
                 onClick={() =>
                   void applyUpdate(
                     allowApps,
                     excludeApps.filter((a) => a !== app)
                   )
                 }
-                className="rounded-md border border-[#C83A32]/25 bg-[#C83A32]/10 px-2 py-0.5 text-xs text-[#C83A32] hover:bg-[#C83A32]/20"
+                className="min-h-[32px] rounded-md border border-[#C83A32]/25 bg-[#C83A32]/10 px-2.5 py-1 text-xs text-[#A62821] hover:bg-[#C83A32]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C83A32]/60"
               >
                 {app} &times;
               </button>

@@ -64,7 +64,7 @@ export function RuntimeSwitcher({
         aria-label="Runtime Provider"
         value={provider}
         onChange={(e) => void commitConfig(e.target.value, mode)}
-        className="bg-transparent font-mono text-xs font-medium text-[#B47B1B] focus:outline-none"
+        className="rounded bg-transparent font-mono text-xs font-medium text-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
       >
         {PROVIDERS.map((p) => (
           <option key={p} value={p} className="bg-white text-gray-900">
@@ -82,7 +82,7 @@ export function RuntimeSwitcher({
         aria-label="Runtime Mode"
         value={mode}
         onChange={(e) => handleModeSelect(e.target.value as RunMode)}
-        className="bg-transparent font-mono text-xs font-medium text-gray-900 focus:outline-none"
+        className="rounded bg-transparent font-mono text-xs font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
       >
         {MODES.map((m) => (
           <option key={m} value={m} className="bg-white text-gray-900">

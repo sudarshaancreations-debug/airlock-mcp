@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
-import { studioApi } from "../lib/api";
+import { connectLiveSocket, studioApi } from "../lib/api";
 import { RuntimeSwitcher } from "./RuntimeSwitcher";
 
 const NAV_ITEMS = [
@@ -20,6 +20,11 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
   const [halted, setHalted] = useState(false);
   const [platformDisplay, setPlatformDisplay] = useState("macOS");
   const [stopHotkey, setStopHotkey] = useState("⌘⇧X");
+  const [safetyPrompt, setSafetyPrompt] = useState<{
+    action: string;
+    category: string;
+    remaining: number;
+  } | null>(null);
   const lastEscRef = useRef<number>(0);
 
   useEffect(() => {
@@ -35,7 +40,30 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
         if (h.stop_hotkey_label) setStopHotkey(h.stop_hotkey_label);
       })
       .catch(() => {});
+
+    const ws = connectLiveSocket((msg) => {
+      if (msg.type === "emergency_stop") setHalted(true);
+      if (msg.type === "emergency_stop_reset") setHalted(false);
+      if (msg.type === "safety_confirm") {
+        setSafetyPrompt({
+          action: String(msg.action ?? "Sensitive action"),
+          category: String(msg.category ?? "risky"),
+          remaining: Number(msg.countdown_s ?? 5),
+        });
+      }
+    });
+    return () => ws.close();
   }, []);
+
+  useEffect(() => {
+    if (!safetyPrompt || safetyPrompt.remaining <= 0) return;
+    const timer = setTimeout(() => {
+      setSafetyPrompt((prev) =>
+        prev ? { ...prev, remaining: Math.max(0, prev.remaining - 1) } : null
+      );
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [safetyPrompt]);
 
   async function triggerStop() {
     setHalted(true);
@@ -136,10 +164,10 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition ${
+                  className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60 ${
                     active
-                      ? "border-[#B47B1B]/25 bg-[#B47B1B]/10 text-[#B47B1B]"
-                      : "border-transparent text-gray-600 hover:border-black/[0.06] hover:bg-white/80 hover:text-gray-900"
+                      ? "border-[#D9A44E]/40 bg-[#D9A44E]/15 text-[#8A5B10]"
+                      : "border-transparent text-[var(--ink-secondary)] hover:border-black/[0.06] hover:bg-white/80 hover:text-[var(--ink-primary)]"
                   }`}
                 >
                   {item.label}
@@ -166,6 +194,47 @@ export function FlightdeckShell({ children }: { children: React.ReactNode }) {
 
         <main className="min-w-0 flex-1 space-y-4">{children}</main>
       </div>
+
+      {safetyPrompt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Safety confirmation required"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-white/90 bg-white/90 p-5 shadow-2xl backdrop-blur-[48px]">
+            <h2 className="text-sm font-semibold text-[#1D2129]">
+              Confirm Sensitive Action ({safetyPrompt.category})
+            </h2>
+            <p className="mt-1.5 text-xs text-[#4B5563]">
+              Airlock flagged <span className="font-mono font-medium">{safetyPrompt.action}</span>.
+              {safetyPrompt.remaining > 0
+                ? ` Wait ${safetyPrompt.remaining}s or cancel immediately.`
+                : " Ready to confirm or cancel."}
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSafetyPrompt(null);
+                  void triggerStop();
+                }}
+                className="rounded-xl border border-[#C83A32]/60 bg-[#C83A32] px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                Cancel &amp; Stop
+              </button>
+              <button
+                type="button"
+                disabled={safetyPrompt.remaining > 0}
+                onClick={() => setSafetyPrompt(null)}
+                className="rounded-xl border border-[#D9A44E]/45 bg-[#D9A44E]/15 px-3.5 py-1.5 text-xs font-semibold text-[#8A5B10] disabled:opacity-40"
+              >
+                Proceed
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

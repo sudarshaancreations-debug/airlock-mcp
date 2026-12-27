@@ -350,6 +350,7 @@ async def run_demo_session(req: DemoRunRequest) -> dict[str, Any]:
     sid = events[0]["session_id"] if events else "empty"
     return {
         "session_id": sid,
+        "private_app": state.settings_state.get("private_app") or None,
         "summary": state.storage.get_latency_summary(sid),
         "events": events,
     }

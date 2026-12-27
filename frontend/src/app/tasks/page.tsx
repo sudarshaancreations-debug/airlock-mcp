@@ -140,16 +140,18 @@ export default function TasksPage() {
       >
         <form onSubmit={(e) => void handleCreate(e)} className="flex flex-wrap gap-3">
           <input
+            aria-label="Task description"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Describe task (e.g. Open Notes and search quarterly goals)"
-            className="min-w-[260px] flex-1 rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3.5 py-2 text-xs text-[#1D2129] placeholder:text-[#6B7280] focus:border-[#D9A44E] focus:outline-none"
+            className="min-w-0 w-full flex-1 rounded-xl border border-black/[0.08] bg-[var(--surface-well)] px-3.5 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40 sm:w-auto sm:min-w-[240px]"
           />
           <input
+            aria-label="Target application"
             value={targetApp}
             onChange={(e) => setTargetApp(e.target.value)}
             placeholder="Target App"
-            className="w-36 rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3.5 py-2 text-xs text-[#1D2129] placeholder:text-[#6B7280] focus:border-[#D9A44E] focus:outline-none"
+            className="w-full rounded-xl border border-black/[0.08] bg-[var(--surface-well)] px-3.5 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40 sm:w-36"
           />
           <button
             type="submit"
@@ -174,14 +176,17 @@ export default function TasksPage() {
                 return (
                   <div
                     key={task.id}
-                    onClick={() => setSelectedId(task.id)}
-                    className={`cursor-pointer rounded-xl border p-3.5 transition ${
+                    className={`rounded-xl border p-3.5 transition ${
                       active
                         ? "border-[#D9A44E]/60 bg-[#D9A44E]/10"
                         : "border-black/[0.06] bg-white/80 hover:border-black/[0.12]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(task.id)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
+                    >
                       <div className="flex items-center gap-2">
                         <span
                           className={`rounded-md border px-2 py-0.5 font-mono text-[10px] uppercase ${statusBadge(task.status)}`}
@@ -192,10 +197,10 @@ export default function TasksPage() {
                           {task.title}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-[#6B7280]">
+                      <span className="font-mono text-[11px] text-[#4B5563]">
                         [{task.target_app}]
                       </span>
-                    </div>
+                    </button>
 
                     {task.error_message && (
                       <p className="mt-2 font-mono text-xs text-[#C83A32]">
@@ -279,9 +284,10 @@ export default function TasksPage() {
 
               <div className="flex flex-wrap gap-2 rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3">
                 <select
+                  aria-label="Step action type"
                   value={stepAction}
                   onChange={(e) => setStepAction(e.target.value)}
-                  className="rounded-lg border border-black/[0.08] bg-white px-2.5 py-1.5 font-mono text-xs text-[#1D2129]"
+                  className="rounded-lg border border-black/[0.08] bg-white px-2.5 py-1.5 font-mono text-xs text-[#1D2129] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
                 >
                   <option value="click">click</option>
                   <option value="type">type</option>
@@ -289,10 +295,11 @@ export default function TasksPage() {
                   <option value="wait">wait</option>
                 </select>
                 <input
+                  aria-label="Step target"
                   value={stepTarget}
                   onChange={(e) => setStepTarget(e.target.value)}
                   placeholder="Target (e.g. Notes:Search)"
-                  className="min-w-[140px] flex-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1.5 font-mono text-xs text-[#1D2129]"
+                  className="min-w-0 flex-1 rounded-lg border border-black/[0.08] bg-white px-2.5 py-1.5 font-mono text-xs text-[#1D2129] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
                 />
                 <button
                   type="button"

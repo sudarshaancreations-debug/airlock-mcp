@@ -4,12 +4,30 @@
 
 :root {
   color-scheme: light;
+  --surface-backdrop: #F5F6F8;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-well: #EEF0F4;
+  --ink-primary: #1D2129;
+  --ink-secondary: #4B5563;
+  --accent-gold: #D9A44E;
+  --accent-gold-ink: #8A5B10;
+  --accent-crimson: #C83A32;
 }
 
 body {
   background:
-    radial-gradient(circle at 12% 8%, rgba(180, 123, 27, 0.06), transparent 36%),
+    radial-gradient(circle at 12% 8%, rgba(217, 164, 78, 0.06), transparent 36%),
     radial-gradient(circle at 88% 12%, rgba(148, 163, 184, 0.14), transparent 40%),
-    #F5F6F8;
-  color: #111827;
+    var(--surface-backdrop);
+  color: var(--ink-primary);
+  caret-color: var(--accent-gold-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

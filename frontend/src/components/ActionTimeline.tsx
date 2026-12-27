@@ -61,8 +61,8 @@ export function ActionTimeline({
                     <span
                       className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase ${
                         isHalted
-                          ? "border-[#C83A32]/40 bg-[#C83A32]/10 text-[#C83A32]"
-                          : "border-[#B47B1B]/30 bg-[#B47B1B]/10 text-[#B47B1B]"
+                          ? "border-[#C83A32]/40 bg-[#C83A32]/10 text-[#A62821]"
+                          : "border-[#D9A44E]/40 bg-[#D9A44E]/15 text-[#8A5B10]"
                       }`}
                     >
                       {ev.action_type}
@@ -71,7 +71,7 @@ export function ActionTimeline({
                       {ev.target}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 font-mono text-xs text-gray-500">
+                  <div className="flex items-center gap-3 font-mono tabular-nums text-xs text-[var(--ink-secondary)]">
                     <span>{total.toFixed(1)} ms</span>
                     <span className="rounded border border-black/[0.06] bg-[#EEF0F4] px-1.5 py-0.5 text-[10px] uppercase text-gray-600">
                       {ev.status ?? "ok"}

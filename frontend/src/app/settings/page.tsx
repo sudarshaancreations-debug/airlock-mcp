@@ -81,6 +81,7 @@ export default function SettingsPage() {
             <div className="text-[11px] text-[#6B7280]">Safety Countdown</div>
             <div className="mt-1 flex items-center gap-2">
               <input
+                aria-label="Safety countdown seconds"
                 type="number"
                 min={1}
                 max={15}
@@ -90,7 +91,7 @@ export default function SettingsPage() {
                   setCountdown(val);
                   void saveSetting({ safety_countdown_s: val });
                 }}
-                className="w-16 rounded border border-black/[0.08] bg-white px-2 py-0.5 font-mono text-xs text-[#1D2129]"
+                className="w-16 rounded border border-black/[0.08] bg-white px-2 py-0.5 font-mono text-xs text-[#1D2129] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
               />
               <span className="text-xs text-[#6B7280]">sec ({CATEGORIES.join(", ")})</span>
             </div>
@@ -114,6 +115,7 @@ export default function SettingsPage() {
               Pointer Tolerance ({tolerancePx} px)
             </span>
             <input
+              aria-label="Assistive pointer tolerance pixels"
               type="range"
               min={8}
               max={64}
@@ -139,14 +141,17 @@ export default function SettingsPage() {
       >
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <label className="text-[11px] text-[#6B7280]">STT Model</label>
+            <label htmlFor="stt-model-select" className="text-[11px] text-[#4B5563]">
+              STT Model
+            </label>
             <select
+              id="stt-model-select"
               value={sttModel}
               onChange={(e) => {
                 setSttModel(e.target.value);
                 void saveSetting({ stt_model: e.target.value });
               }}
-              className="w-full rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-2 font-mono text-xs text-[#1D2129]"
+              className="w-full rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-2 font-mono text-xs text-[#1D2129] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
             >
               <option value="whisper-local">whisper-local (loopback)</option>
               <option value="parakeet:v3">parakeet:v3 (opt-in)</option>
@@ -154,15 +159,18 @@ export default function SettingsPage() {
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-[11px] text-[#6B7280]">Private Mode Single App</label>
+            <label htmlFor="private-app-input" className="text-[11px] text-[#4B5563]">
+              Private Mode Single App
+            </label>
             <input
+              id="private-app-input"
               value={privateApp}
               onChange={(e) => {
                 setPrivateApp(e.target.value);
                 void saveSetting({ private_app: e.target.value });
               }}
               placeholder="e.g. Notes or msedge.exe"
-              className="w-full rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-2 font-mono text-xs text-[#1D2129]"
+              className="w-full rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-2 font-mono text-xs text-[#1D2129] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/60"
             />
           </div>
           <label className="flex items-center justify-between self-end rounded-xl border border-black/[0.06] bg-white/80 px-3.5 py-2 text-xs">
@@ -185,16 +193,18 @@ export default function SettingsPage() {
       >
         <form onSubmit={(e) => void addNote(e)} className="flex flex-wrap gap-3">
           <input
+            aria-label="App identifier or executable"
             value={appId}
             onChange={(e) => setAppId(e.target.value)}
             placeholder="com.apple.Safari or msedge.exe / code.exe"
-            className="min-w-[240px] flex-1 rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3.5 py-2 font-mono text-xs text-[#1D2129] placeholder:text-[#6B7280] focus:border-[#D9A44E] focus:outline-none"
+            className="min-w-0 w-full flex-1 rounded-xl border border-black/[0.08] bg-[var(--surface-well)] px-3.5 py-2 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40 sm:w-auto sm:min-w-[220px]"
           />
           <input
+            aria-label="Contextual instruction note"
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
             placeholder="Instruction for this app only..."
-            className="min-w-[240px] flex-1 rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3.5 py-2 text-xs text-[#1D2129] placeholder:text-[#6B7280] focus:border-[#D9A44E] focus:outline-none"
+            className="min-w-0 w-full flex-1 rounded-xl border border-black/[0.08] bg-[var(--surface-well)] px-3.5 py-2 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40 sm:w-auto sm:min-w-[220px]"
           />
           <button
             type="submit"

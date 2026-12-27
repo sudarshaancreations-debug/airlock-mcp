@@ -76,9 +76,10 @@ export default function ReplayPage() {
               {showGuidePreview ? "Guide Preview: ON" : "Guide Preview: OFF"}
             </button>
             <select
+              aria-label="Select recorded session"
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="rounded-xl border border-black/[0.08] bg-[#EEF0F4] px-3 py-1.5 text-xs text-gray-800 focus:border-[#B47B1B]/50 focus:outline-none"
+              className="rounded-xl border border-black/[0.08] bg-[var(--surface-well)] px-3 py-1.5 text-xs text-[var(--ink-primary)] focus-visible:border-[#8A5B10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A5B10]/40"
             >
               {sessions.length === 0 ? (
                 <option value="">No recorded sessions</option>
@@ -107,7 +108,7 @@ export default function ReplayPage() {
               className="rounded-xl border border-black/[0.06] bg-[#EEF0F4]/80 p-3"
             >
               <div className="text-[11px] text-[#6B7280]">{label}</div>
-              <div className="mt-1 font-mono text-sm font-semibold text-[#1D2129]">
+              <div className="mt-1 font-mono tabular-nums text-sm font-semibold text-[#1D2129]">
                 {Number(val).toFixed(1)} ms
               </div>
             </div>
